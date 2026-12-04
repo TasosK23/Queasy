@@ -10,10 +10,6 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:780px;margin:0 auto;padding:16px 16px 60px}
-.hero{text-align:center;padding:30px 18px 26px;margin:6px 0 20px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#6c5ce7,#00b4d8 60%,#2ec4b6);box-shadow:var(--sh);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.14)}
-.hero .wave{display:inline-block;animation:wave 2.2s ease-in-out infinite;transform-origin:70% 70%}
-@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
 h1{font-size:1.7rem;margin:0 0 6px}
 p.sub{margin:0;opacity:.95}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;box-shadow:var(--sh)}
@@ -61,8 +57,6 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--b
 </head>
 <body>
 <main>
-<div class="hero"><h1><span class="wave">👋</span> Καλώς ήρθες!</h1>
-<p class="sub" id="hello">Διάλεξε μάθημα, μετά κεφάλαια, και το τεστ δημιουργείται τυχαία επί τόπου.</p></div>
 
 <section id="subj" class="card">
   <strong>1. Τι θα διαβάσουμε σήμερα; 📚</strong>
@@ -113,13 +107,8 @@ L[0]=[
 M("Ποιος είναι ο ορισμός του αλγορίθμου;","",["Πεπερασμένη σειρά αυστηρά καθορισμένων ενεργειών, εκτελέσιμων σε πεπερασμένο χρόνο, που επιλύει ένα πρόβλημα","Ένα πρόγραμμα γραμμένο σε γλώσσα C","Κάθε σειρά εντολών που τρέχει για πάντα","Το αρχείο που παράγει ο μεταγλωττιστής"],"Ο αλγόριθμος είναι η ιδέα/διαδικασία· το πρόγραμμα είναι η καταγραφή της επίλυσης σε γλώσσα προγραμματισμού."),
 T("Μια καλή γλώσσα προγραμματισμού δεν επιτρέπει αμφισημία.",true,"Η ανθρώπινη γλώσσα έχει αμφισημίες, γι' αυτό επινοήθηκαν οι γλώσσες προγραμματισμού."),
 M("Ποιος δημιούργησε τη γλώσσα C;","",["Dennis Ritchie","Ken Thompson","Linus Torvalds","Al-Khwarizmi"],"Ο Dennis Ritchie (~1970). Ο Ken Thompson ήταν συνδημιουργός του UNIX και της B."),
-M("Για πρωτοετείς, ποια είναι η βαθμολογία του μαθήματος;","",["50% Γραπτές + 20% Εργαστήριο + 15% Ασκήσεις + 15% Προφορικές","70% Γραπτές + 15% Ασκήσεις + 15% Προφορικές","50% Γραπτές + 50% Ασκήσεις","40% Γραπτές + 30% Εργαστήριο + 30% Προφορικές"],"Η δεύτερη επιλογή ισχύει για όσους δεν είναι πρωτοετείς."),
-T("Μπορείς να χρησιμοποιήσεις ChatGPT/Claude για να λύσεις τις εργασίες του μαθήματος.",false,"Όχι – Κώδικας Τιμής."),
-M("Πώς υπολογίζονται οι Γραπτές Εξετάσεις όταν υπάρχει πρόοδος;","",["max(Τελική, 70%·Τελική + 30%·Πρόοδος)","50%·Τελική + 50%·Πρόοδος","Μόνο η Τελική","Ο μέσος όρος προόδου και τελικής"],"Η πρόοδος μπορεί μόνο να βοηθήσει."),
-T("Για τους πρωτοετείς η παρουσία στο εργαστήριο είναι υποχρεωτική (έως 2 απουσίες).",true),
 M("Ποιο header χρειάζεται για να χρησιμοποιήσουμε την printf;","",["stdio.h","stdlib.h","string.h","math.h"],"Το stdio.h (standard input output) δηλώνει τις βασικές συναρτήσεις εισόδου/εξόδου."),
 M("Ποιοι είναι οι δύο λόγοι που χρησιμοποιούμε υπολογιστές;","",["Ταχύτητα στην επεξεργασία δεδομένων και μνήμη για αποθήκευση","Ευκολία χρήσης και χαμηλό κόστος","Ασφάλεια και δικτύωση","Γραφικά και ήχος"],""),
-T("Στο παράδειγμα με τον Joe και τον Charlie, ο Charlie γύρισε με 12 ψωμιά εξαιτίας αμφισημίας της ανθρώπινης γλώσσας.",true,"«Αν έχουν αβγά, πάρε μια δωδεκάδα» – παρερμηνεύτηκε.")
 ];
 
 L[1]=[
@@ -205,7 +194,6 @@ M("Ποιο for τυπώνει τους τριψήφιους άρτιους σε
 M("Γιατί τα περιττά πολλαπλάσια του 7, ξεκινώντας από το 105, έχουν βήμα 14;","",["Διαδοχικά περιττά πολλαπλάσια του 7 διαφέρουν κατά 2·7 = 14","Επειδή το 14 είναι πρώτος","Επειδή το 105 διαιρείται με 14","Επειδή το 14 είναι τριψήφιο"],""),
 T("Το 105 είναι το μικρότερο περιττό τριψήφιο πολλαπλάσιο του 7.",true,"7·14 = 98 (διψήφιο), 7·15 = 105."),
 T("Η εκδοχή με βήμα 14 είναι πιο αποδοτική από τον έλεγχο i % 7 == 0 σε κάθε i, γιατί κάνει λιγότερες επαναλήψεις.",true),
-M("Σε ποια γλώσσα είναι γραμμένος ο διερμηνέας της PHP;","",["C","Java","Python","Ruby"],""),
 M("Στο for (product = 1, i = 101; ...) ποιος τελεστής χωρίζει τις δύο αρχικοποιήσεις;","",["Ο τελεστής παράθεσης (κόμμα)","Ο τελεστής συνθήκης","Ο λογικός τελεστής","Ο τελεστής ανάθεσης"],""),
 T("Το for (i = 100; i <= 999; i += 2) περνά μόνο από άρτιους αριθμούς.",true),
 M("Ποιο αρχείο συνήθως τεκμηριώνει ένα project στο GitHub;","",["README.md","main.c","a.out","Makefile.txt"],"Η διάλεξη καλύπτει σχολιασμό, README και μορφοποίηση κώδικα."),
@@ -228,7 +216,6 @@ M("Ποιος είναι ο πρώτος αριθμός που τυπώνει τ
 
 L[9]=[
 M("Τι τυπώνει το πρόγραμμα;","float a = 3.1;\nif (a == 3.1) printf(\"OK\\n\");\nelse printf(\"Not OK\\n\");",["Not OK","OK","Σφάλμα μεταγλώττισης","Τίποτα"],"Το 3.1 (double) δεν είναι ίσο με το float 3.1 – προσοχή στην ισότητα δεκαδικών."),
-T("Για κώδικα C ο διδάσκων συνιστά ονοματοδοσία snake_case (π.χ. pi_approx).",true),
 M("Τι επιστρέφει η getchar() όταν τελειώσουν τα δεδομένα εισόδου;","",["EOF (-1)","0","Τον χαρακτήρα '\\0'","NULL"],""),
 M("Πώς δηλώνουμε τέλος εισόδου (EOF) από το πληκτρολόγιο στο Linux;","",["Ctrl+D","Ctrl+C","Ctrl+Z","Enter"],""),
 T("Η getchar() επιστρέφει τιμή τύπου char.",false,"Επιστρέφει int."),
@@ -325,7 +312,6 @@ M("Πώς υπολογίζουμε αποδοτικά τον n-οστό Fibonacc
 M("Πώς ελέγχουμε αν μια συμβολοσειρά είναι παλινδρομική;","",["Με δύο δείκτες από τα άκρα προς το κέντρο","Με strlen μόνο","Με strcpy","Με sqrt"],""),
 T("Ως παράμετρος συνάρτησης, το char *array[] και το char **array είναι ισοδύναμα.",true),
 T("Ο πίνακας char array[10][10] είναι ισοδύναμος με char **.",false,"Ο 2D πίνακας είναι συνεχόμενη μνήμη, ενώ ο char ** πίνακας δεικτών."),
-M("Ποιο διάστημα αφορούν οι προφορικές εξετάσεις;","",["5–20 Δεκεμβρίου","1–10 Ιανουαρίου","15–30 Νοεμβρίου","7 Δεκεμβρίου μόνο"],""),
 M("Ποια εντολή δείχνει πόση μνήμη χρησιμοποιεί ένα πρόγραμμα;","",["/usr/bin/time -v","ls -l","pwd","cat"],"Επίσης: memusage."),
 T("Μια συνάρτηση στη C μπορεί να επιστρέψει απευθείας δύο τιμές με ένα return.",false,"Χρειάζονται δείκτες/δομές.")
 ];
@@ -850,10 +836,11 @@ M("Η διάταξη PLA αποτελείται από:","",["Πίνακα AND �
 ];
 return {titles:TITLES,L:L};})();
 S.c.icon="💻";S.c.col="#6c5ce7";S.l.icon="📐";S.l.col="#ff7a59";S.ld.icon="🔌";S.ld.col="#00a8e8";S.d.icon="🧮";S.d.col="#12b886";
-S.c.name="Εισαγωγή στον Προγραμματισμό (C)";S.c.kind="Διάλεξη";S.c.desc="18 διαλέξεις · 180 ερωτήσεις";
-S.l.name="Γραμμική Άλγεβρα";S.l.kind="Διάλεξη";S.l.desc="21 διαλέξεις · 210 ερωτήσεις";
-S.ld.name="Λογική Σχεδίαση";S.ld.kind="Ενότητα";S.ld.desc="5 κεφάλαια (10 ενότητες) · 100 ερωτήσεις";
-S.d.name="Διακριτά Μαθηματικά";S.d.kind="Διάλεξη";S.d.desc="7 διαλέξεις · 70 ερωτήσεις";
+S.c.name="Εισαγωγή στον Προγραμματισμό (C)";S.c.kind="Κεφάλαιο";
+S.l.name="Γραμμική Άλγεβρα";S.l.kind="Κεφάλαιο";
+S.ld.name="Λογική Σχεδίαση";S.ld.kind="Κεφάλαιο";
+S.d.name="Διακριτά Μαθηματικά";S.d.kind="Κεφάλαιο";
+Object.keys(S).forEach(function(k){var n=0,q=0;S[k].L.forEach(function(a,i){if(a&&S[k].titles[i]){n++;q+=a.length;}});S[k].desc=(k==="ld"?"5 κεφάλαια (10 ενότητες)":n+" κεφάλαια")+" · "+q+" ερωτήσεις";});
 // ---------- εφαρμογή ----------
 var $=function(id){return document.getElementById(id)};
 var cur=null,TITLES=[],L=[],sel=new Set(), qs=[], idx=0, right=0, log=[], locked=false;
@@ -919,9 +906,8 @@ $("redo").onclick=function(){var l=log.filter(function(x){return !x.ok}).map(fun
 $("home").onclick=function(){show("subj");};
 
 function confetti(){var e=["🎉","✨","⭐","🎊","💜","🌟"];for(var i=0;i<36;i++){(function(i){setTimeout(function(){var s=document.createElement("span");s.className="fall";s.textContent=e[i%e.length];s.style.left=Math.random()*100+"vw";s.style.animationDuration=(2+Math.random()*1.8)+"s";document.body.appendChild(s);setTimeout(function(){s.remove()},4200);},i*60);})(i);}}
-(function(){var h=new Date().getHours(),g=h<5?"Καλό βράδυ":h<12?"Καλημέρα":h<18?"Καλό απόγευμα":"Καλό βράδυ";$("hello").textContent=g+"! Διάλεξε μάθημα και φτιάξε τυχαίο τεστ σε δευτερόλεπτα.";})();
 /* ---- ειδοποίηση νέας έκδοσης ---- */
-var BUILD="20261204141835",shown=false;
+var BUILD="20261204142203",shown=false;
 function checkUpdate(){if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){shown=true;var d=document.createElement("div");d.id="upd";d.innerHTML='<div class="box"><h2>🎉 Νέα έκδοση!</h2><p>Το site ενημερώθηκε με νέο περιεχόμενο. Ανανέωσε για να το δεις.</p><div class="row" style="justify-content:center"><button class="pri" id="updgo">Ανανέωση τώρα</button><button class="sec" id="updlater">Αργότερα</button></div></div>';document.body.appendChild(d);$("updgo").onclick=function(){location.reload()};$("updlater").onclick=function(){d.remove();setTimeout(function(){shown=false},300000)};}}).catch(function(){});}
 checkUpdate();setInterval(checkUpdate,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate();});
 </script>
