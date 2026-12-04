@@ -222,7 +222,7 @@ $("revs").onclick=function(){var l=wrongList(curKey);if(l.length)startWith(shuff
 function confetti(){var e=["🎉","✨","⭐","🎊","💜","🌟"];for(var i=0;i<36;i++){(function(i){setTimeout(function(){var s=document.createElement("span");s.className="fall";s.textContent=e[i%e.length];s.style.left=Math.random()*100+"vw";s.style.animationDuration=(2+Math.random()*1.8)+"s";document.body.appendChild(s);setTimeout(function(){s.remove()},4200);},i*60);})(i);}}
 /* ---- ειδοποίηση νέας έκδοσης ---- */
 renderStats();
-var BUILD="20261204153149",shown=false;
+var BUILD="20261204153607",shown=false;
 function checkUpdate(){if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){shown=true;var d=document.createElement("div");d.id="upd";d.innerHTML='<div class="box"><h2>🎉 Νέα έκδοση!</h2><p>Το site ενημερώθηκε με νέο περιεχόμενο. Ανανέωσε για να το δεις.</p><div class="row" style="justify-content:center"><button class="pri" id="updgo">Ανανέωση τώρα</button><button class="sec" id="updlater">Αργότερα</button></div></div>';document.body.appendChild(d);$("updgo").onclick=function(){location.reload()};$("updlater").onclick=function(){d.remove();setTimeout(function(){shown=false},300000)};}}).catch(function(){});}
 checkUpdate();setInterval(checkUpdate,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate();});
 </script>
