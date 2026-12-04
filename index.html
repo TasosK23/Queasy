@@ -48,6 +48,10 @@ td,th{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
 .subj span.d{color:var(--mut);font-size:.9rem}
 select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--fg)}
 .hide{display:none}
+.stats{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,var(--code),var(--card));border:2px solid var(--bd);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.sbig{font-size:2.2rem;font-weight:800;color:var(--ac);min-width:70px;text-align:center}
+.sm{color:var(--mut);font-size:.9rem}
+.stats .row{margin-top:10px}
 .exp.good{background:var(--okbg);color:var(--ok);font-weight:700;font-size:1.05rem}
 .exp.bad{background:var(--nobg)}
 .fall{position:fixed;top:-30px;font-size:1.6rem;pointer-events:none;animation:fall 2.6s linear forwards;z-index:50}
@@ -61,6 +65,7 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--b
 <main>
 
 <section id="subj" class="card">
+  <div id="stats"></div>
   <strong>1. Τι θα διαβάσουμε σήμερα; 📚</strong>
   <div id="subjs"></div>
 </section>
@@ -75,7 +80,7 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--b
     <button class="sec" id="none">Κανένα</button>
   </div>
   <div class="row"><label class="opt">3. Ερωτήσεις ανά κεφάλαιο <select id="nq"></select></label></div>
-  <div class="row"><button class="pri" id="start">Ξεκίνα το τεστ 🚀</button><span id="cnt" style="color:var(--mut)"></span></div>
+  <div class="row"><button class="pri" id="start">Ξεκίνα το τεστ 🚀</button><button class="sec" id="revs">Λάθη μαθήματος</button><span id="cnt" style="color:var(--mut)"></span></div>
 </section>
 
 <section id="quiz" class="card hide">
@@ -112,9 +117,24 @@ S.d.name="Διακριτά Μαθηματικά";S.d.kind="Κεφάλαιο";
 Object.keys(S).forEach(function(k){var n=0,q=0;S[k].L.forEach(function(a,i){if(a&&S[k].titles[i]){n++;q+=a.length;}});S[k].desc=(k==="ld"?"5 κεφάλαια (10 ενότητες)":n+" κεφάλαια")+" · "+q+" ερωτήσεις";});
 // ---------- εφαρμογή ----------
 var $=function(id){return document.getElementById(id)};
-var cur=null,TITLES=[],L=[],sel=new Set(), qs=[], idx=0, right=0, log=[], locked=false;
+var curKey=null,cur=null,TITLES=[],L=[],sel=new Set(), qs=[], idx=0, right=0, log=[], locked=false;
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function show(id){["subj","setup","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0);}
+
+var KEY="queasy.v1",ST;
+function loadST(){try{ST=JSON.parse(localStorage.getItem(KEY))}catch(e){ST=null}if(!ST||typeof ST!=="object")ST={};ST.tot=ST.tot||{a:0,r:0};ST.sub=ST.sub||{};ST.chap=ST.chap||{};ST.wrong=ST.wrong||{};ST.tests=ST.tests||0;}
+function saveST(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+loadST();
+function hid(q,k){var s=k+"|"+q.q+"|"+(q.c||"")+"|"+(q.t==="mc"?q.o[0]:q.v),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return k+":"+(h>>>0).toString(36);}
+var BYID={};
+function pct(o){return o&&o.a?Math.round(o.r/o.a*100):null;}
+function bump(o,ok){o.a=(o.a||0)+1;if(ok)o.r=(o.r||0)+1;}
+function record(q,ok){
+  bump(ST.tot,ok);bump(ST.sub[q.k]=ST.sub[q.k]||{a:0,r:0},ok);bump(ST.chap[q.k+"|"+q.l]=ST.chap[q.k+"|"+q.l]||{a:0,r:0},ok);
+  if(ok)delete ST.wrong[q.id];else ST.wrong[q.id]=1;saveST();
+}
+function wrongList(k){return Object.keys(ST.wrong).filter(function(id){return BYID[id]&&(!k||BYID[id].k===k)}).map(function(id){return Object.assign({},BYID[id])});}
+Object.keys(S).forEach(function(k){S[k].L.forEach(function(a,i){if(a)a.forEach(function(q){q.k=k;q.l=i;q.id=hid(q,k);BYID[q.id]=q;});});});
+function show(id){["subj","setup","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0);if(id==="subj")renderStats();}
 function pool(){var l=[];Array.from(sel).sort(function(a,b){return a-b}).forEach(function(i){L[i].forEach(function(q){l.push(Object.assign({l:i},q))})});return l;}
 function updCnt(){
   var c=$("nq"),keep=c.value||"5",m=0;
@@ -124,21 +144,21 @@ function updCnt(){
   c.value=keep;
   var all=c.value==="all",per=parseInt(c.value,10),n=0;sel.forEach(function(i){n+=all?L[i].length:Math.min(per,L[i].length);});
   $("cnt").textContent=sel.size?("Σύνολο: "+n+" ερωτήσεις από "+sel.size+(sel.size===1?" κεφάλαιο":" κεφάλαια")+(all?" (όλες)":"")):"Διάλεξε τουλάχιστον ένα κεφάλαιο";
-  $("start").disabled=!sel.size;c.disabled=!sel.size;
+  $("start").disabled=!sel.size;c.disabled=!sel.size;var wn=curKey?wrongList(curKey).length:0;$("revs").textContent="Λάθη μαθήματος ("+wn+")";$("revs").disabled=!wn;
 }
 $("nq").onchange=updCnt;
 function chooseSubject(k){
-  cur=S[k];TITLES=cur.titles;L=cur.L;sel.clear();
+  cur=S[k];curKey=k;TITLES=cur.titles;L=cur.L;sel.clear();
   $("stitle").textContent=cur.icon+" "+cur.name;$("setup").style.setProperty("--ac",cur.col);
   var h=$("chips");h.innerHTML="";
   TITLES.forEach(function(t,i){if(t==null)return;
     var b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","false");
-    b.textContent=i+" · "+t;
+    var cp=pct(ST.chap[curKey+"|"+i]);b.textContent=i+" · "+t+(cp!==null?" ("+cp+"%)":"");
     b.onclick=function(){if(sel.has(i)){sel.delete(i);b.setAttribute("aria-pressed","false");}else{sel.add(i);b.setAttribute("aria-pressed","true");}updCnt();};
     h.appendChild(b);});
   updCnt();show("setup");
 }
-(function(){var h=$("subjs");Object.keys(S).forEach(function(k){var b=document.createElement("button");b.className="subj";b.style.setProperty("--c",S[k].col);b.innerHTML='<span class="ic"></span><span><strong></strong><span class="d"></span></span>';var s=b.querySelectorAll("span");b.querySelector(".ic").textContent=S[k].icon;b.querySelector("strong").textContent=S[k].name;b.querySelector(".d").textContent=S[k].desc;b.onclick=function(){chooseSubject(k)};h.appendChild(b);});})();
+(function(){var h=$("subjs");Object.keys(S).forEach(function(k){var b=document.createElement("button");b.className="subj";b.dataset.k=k;b.style.setProperty("--c",S[k].col);b.innerHTML='<span class="ic"></span><span><strong></strong><span class="d"></span></span>';var s=b.querySelectorAll("span");b.querySelector(".ic").textContent=S[k].icon;b.querySelector("strong").textContent=S[k].name;b.querySelector(".d").textContent=S[k].desc;b.onclick=function(){chooseSubject(k)};h.appendChild(b);});})();
 $("all").onclick=function(){TITLES.forEach(function(t,i){if(t!=null)sel.add(i)});[].forEach.call($("chips").children,function(c){c.setAttribute("aria-pressed","true")});updCnt();};
 $("none").onclick=function(){sel.clear();[].forEach.call($("chips").children,function(c){c.setAttribute("aria-pressed","false")});updCnt();};
 $("back").onclick=function(){show("subj");};
@@ -148,7 +168,7 @@ function render(){
   var q=qs[idx];locked=false;
   $("prog").textContent="Ερώτηση "+(idx+1)+" / "+qs.length;$("sc").textContent="Σωστές: "+right;
   $("barf").style.width=(idx/qs.length*100)+"%";
-  $("ltag").textContent=cur.kind+" "+q.l;$("ttag").textContent=q.t==="tf"?"Σωστό / Λάθος":"Πολλαπλής επιλογής";
+  $("ltag").textContent=S[q.k].icon+" "+S[q.k].kind+" "+q.l;$("ttag").textContent=q.t==="tf"?"Σωστό / Λάθος":"Πολλαπλής επιλογής";
   $("qt").textContent=q.q;
   var pc=$("qc");if(q.c){pc.textContent=q.c;pc.classList.remove("hide");}else pc.classList.add("hide");
   var o=$("opts");o.innerHTML="";$("exp").classList.add("hide");$("exp").className="exp hide";$("next").classList.add("hide");
@@ -159,7 +179,7 @@ function answer(q,op,opts,o){
   if(locked)return;locked=true;
   opts.forEach(function(x){x.el.disabled=true;if(x.ok)x.el.classList.add("ok");});
   if(op.ok)right++;else op.el.classList.add("no");
-  log.push({l:q.l,ok:op.ok,q:q});
+  log.push({l:q.l,ok:op.ok,q:q});record(q,op.ok);
   var e=$("exp");
   if(op.ok){e.textContent="✔ Σωστό!";e.className="exp good";}
   else{var ok=opts.filter(function(x){return x.ok})[0];e.className="exp bad";e.innerHTML="";var h=document.createElement("div");h.innerHTML="<strong>✘ Λάθος.</strong> Σωστή απάντηση: <strong></strong>";h.querySelectorAll("strong")[1].textContent=ok.t;e.appendChild(h);if(q.e){var p=document.createElement("div");p.style.marginTop="8px";p.textContent=q.e;e.appendChild(p);}}
@@ -172,17 +192,37 @@ function finish(){
   show("result");var n=log.length;
   $("rs").textContent=right+" / "+n+" ("+(n?Math.round(right/n*100):0)+"%)";
   var pc=n?Math.round(right/n*100):0;$("rmsg").textContent=pc>=90?"Φοβερό! Είσαι έτοιμος/η! 🎉":pc>=70?"Πολύ καλά! Συνέχισε έτσι 👏":pc>=50?"Καλή προσπάθεια, λίγη ακόμα επανάληψη 💪":"Μην απογοητεύεσαι, κάθε λάθος είναι μάθηση 🌱";if(pc>=70)confetti();$("rd").textContent=n<qs.length?"Διακόπηκε νωρίτερα.":"Ολοκληρώθηκε.";
-  var by={};log.forEach(function(x){by[x.l]=by[x.l]||[0,0];by[x.l][1]++;if(x.ok)by[x.l][0]++;});
+  var multi={};log.forEach(function(x){multi[x.q.k]=1});multi=Object.keys(multi).length>1;
+  var by={};log.forEach(function(x){var key=x.q.k+"|"+x.q.l;by[key]=by[key]||[0,0];by[key][1]++;if(x.ok)by[key][0]++;});
   var t=$("rt");t.innerHTML="<tr><th>Κεφάλαιο</th><th>Σωστές</th></tr>";
-  Object.keys(by).sort(function(a,b){return a-b}).forEach(function(k){var r=t.insertRow();r.insertCell().textContent=k+" · "+TITLES[k];r.insertCell().textContent=by[k][0]+" / "+by[k][1];});
+  Object.keys(by).sort(function(a,b){var A=a.split("|"),B=b.split("|");return A[0]===B[0]?A[1]-B[1]:(A[0]<B[0]?-1:1)}).forEach(function(key){var p=key.split("|");var r=t.insertRow();r.insertCell().textContent=(multi?S[p[0]].icon+" ":"")+p[1]+" · "+S[p[0]].titles[p[1]];r.insertCell().textContent=by[key][0]+" / "+by[key][1];});
+  ST.tests++;saveST();
   $("redo").disabled=!log.some(function(x){return !x.ok});
 }
 $("redo").onclick=function(){var l=log.filter(function(x){return !x.ok}).map(function(x){return x.q});startWith(l);};
 $("home").onclick=function(){show("subj");};
+var resetArm=false;
+function renderStats(){
+  var h=$("stats"),a=ST.tot.a,p=pct(ST.tot),w=wrongList().length;
+  h.innerHTML="";h.className="stats";
+  if(!a){h.innerHTML='<div class="sbig">🌱</div><div><strong>Ξεκίνα το πρώτο σου τεστ!</strong><div class="sm">Εδώ θα βλέπεις το ποσοστό επιτυχίας σου και τα λάθη που αξίζει να ξαναδείς. Αποθηκεύονται σε αυτή τη συσκευή.</div></div>';}
+  else{
+    var d=document.createElement("div");d.className="sbig";d.textContent=p+"%";h.appendChild(d);
+    var m=document.createElement("div");m.innerHTML="<strong>Συνολική επιτυχία</strong><div class=\"sm\"></div>";m.querySelector(".sm").textContent=ST.tot.r+" σωστές από "+a+" απαντήσεις · "+ST.tests+(ST.tests===1?" τεστ":" τεστ");
+    var row=document.createElement("div");row.className="row";
+    var b1=document.createElement("button");b1.className="pri";b1.textContent="Επανάληψη λαθών ("+w+")";b1.disabled=!w;b1.onclick=function(){startWith(shuffle(wrongList()));};
+    var b2=document.createElement("button");b2.className="sec";b2.textContent=resetArm?"Σίγουρα; Πάτα ξανά":"Μηδενισμός";b2.onclick=function(){if(!resetArm){resetArm=true;renderStats();setTimeout(function(){resetArm=false;if(!$("subj").classList.contains("hide"))renderStats();},4000);}else{resetArm=false;ST={};loadST();saveST();renderStats();}};
+    row.appendChild(b1);row.appendChild(b2);m.appendChild(row);h.appendChild(m);
+  }
+  [].forEach.call($("subjs").children,function(b){var k=b.dataset.k,pp=pct(ST.sub[k]),w2=wrongList(k).length;b.querySelector(".d").textContent=S[k].desc+(pp!==null?" · επιτυχία "+pp+"%":"")+(w2?" · "+w2+" λάθη":"");});
+}
+$("revs").onclick=function(){var l=wrongList(curKey);if(l.length)startWith(shuffle(l));};
+
 
 function confetti(){var e=["🎉","✨","⭐","🎊","💜","🌟"];for(var i=0;i<36;i++){(function(i){setTimeout(function(){var s=document.createElement("span");s.className="fall";s.textContent=e[i%e.length];s.style.left=Math.random()*100+"vw";s.style.animationDuration=(2+Math.random()*1.8)+"s";document.body.appendChild(s);setTimeout(function(){s.remove()},4200);},i*60);})(i);}}
 /* ---- ειδοποίηση νέας έκδοσης ---- */
-var BUILD="20261204144143",shown=false;
+renderStats();
+var BUILD="20261204144506",shown=false;
 function checkUpdate(){if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){shown=true;var d=document.createElement("div");d.id="upd";d.innerHTML='<div class="box"><h2>🎉 Νέα έκδοση!</h2><p>Το site ενημερώθηκε με νέο περιεχόμενο. Ανανέωσε για να το δεις.</p><div class="row" style="justify-content:center"><button class="pri" id="updgo">Ανανέωση τώρα</button><button class="sec" id="updlater">Αργότερα</button></div></div>';document.body.appendChild(d);$("updgo").onclick=function(){location.reload()};$("updlater").onclick=function(){d.remove();setTimeout(function(){shown=false},300000)};}}).catch(function(){});}
 checkUpdate();setInterval(checkUpdate,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate();});
 </script>
