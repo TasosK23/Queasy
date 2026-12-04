@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Τεστ Διακριτά Μαθηματικά – 70 ερωτήσεις</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1c1c1a;--mut:#6b6b66;--bd:#dcdcd6;--ac:#2f5bd8;--acfg:#fff;--ok:#1f8a4c;--okbg:#e6f5ec;--no:#c23030;--nobg:#fbeaea;--code:#f0f0ec}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--fg:#ececE8;--mut:#9b9b94;--bd:#38382f;--ac:#7c9bff;--acfg:#101018;--ok:#5fd18b;--okbg:#18301f;--no:#ff7b7b;--nobg:#3a1c1c;--code:#2a2a28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.4rem;margin:8px 0 4px}
+p.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+button.pri{background:var(--ac);color:var(--acfg);border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;font-weight:600}
+button.sec{background:transparent;color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:10px 16px;font-size:.95rem;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+label.opt{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:.95rem}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem;margin-bottom:8px}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar>i{display:block;height:100%;background:var(--ac)}
+.tag{display:inline-block;font-size:.75rem;border:1px solid var(--bd);border-radius:6px;padding:1px 7px;color:var(--mut);margin-right:6px}
+.q{font-size:1.1rem;font-weight:600;margin:8px 0 10px}
+pre{background:var(--code);border-radius:8px;padding:12px;overflow-x:auto;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0 0 12px;white-space:pre-wrap}
+.ans{display:block;width:100%;text-align:left;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:11px 14px;margin:8px 0;font-size:1rem;cursor:pointer}
+.ans:hover:not(:disabled){border-color:var(--ac)}
+.ans.ok{border-color:var(--ok);background:var(--okbg)}
+.ans.no{border-color:var(--no);background:var(--nobg)}
+.ans:disabled{cursor:default;color:var(--fg)}
+.exp{margin-top:12px;padding:12px;border-radius:10px;background:var(--code);font-size:.95rem}
+.score{font-size:2.2rem;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Διακριτά Μαθηματικά – Τεστ επανάληψης</h1>
+<p class="sub">70 ερωτήσεις (Σωστό/Λάθος και πολλαπλής επιλογής), 10 ανά διάλεξη, από τις διαλέξεις 1–7.</p>
+
+<section id="setup" class="card">
+  <strong>Διάλεξη(-εις)</strong>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <button class="sec" id="all">Όλες</button>
+    <button class="sec" id="none">Καμία</button>
+  </div>
+  <div class="row">
+    <label class="opt"><input type="checkbox" id="shuf" checked> Ανακάτεμα ερωτήσεων</label>
+  </div>
+  <div class="row"><button class="pri" id="start">Έναρξη</button><span id="cnt" style="color:var(--mut)"></span></div>
+</section>
+
+<section id="quiz" class="card hide">
+  <div class="top"><span id="prog"></span><span id="sc"></span></div>
+  <div class="bar"><i id="barf" style="width:0"></i></div>
+  <div><span class="tag" id="ltag"></span><span class="tag" id="ttag"></span></div>
+  <div class="q" id="qt"></div>
+  <pre id="qc" class="hide"></pre>
+  <div id="opts"></div>
+  <div id="exp" class="exp hide"></div>
+  <div class="row"><button class="pri hide" id="next">Επόμενη</button><button class="sec" id="quit">Τέλος</button></div>
+</section>
+
+<section id="result" class="card hide">
+  <div class="score" id="rs"></div>
+  <div id="rd" style="color:var(--mut)"></div>
+  <table id="rt"></table>
+  <div class="row"><button class="pri" id="redo">Επανάληψη των λαθών</button><button class="sec" id="home">Αρχική</button></div>
+</section>
+</main>
+
+<script>
+var TITLES=[null,"Λογική και Αποδείξεις","Σύνολα, Συναρτήσεις, Ακολουθίες","Επαγωγή και Αναδρομή","Αλγόριθμοι – Ασυμπτωτική Πολυπλοκότητα","Βασικές Τεχνικές Απαρίθμησης","Μεταθέσεις – Συνδυασμοί","Εγκλεισμός – Αποκλεισμός"];
+function T(q,v,e,c){return {t:"tf",q:q,c:c||"",v:v,e:e||""};}
+function M(q,c,o,e){return {t:"mc",q:q,c:c,o:o,e:e||""};}
+var L=[];
+
+L[1]=[
+M("Πότε είναι ψευδής η συνεπαγωγή p → q;","",["Όταν η p είναι αληθής και η q ψευδής","Όταν η p είναι ψευδής και η q αληθής","Όταν και οι δύο είναι ψευδείς","Όταν και οι δύο είναι αληθείς"],"Μόνο η περίπτωση T → F δίνει F."),
+M("Ποια πρόταση είναι ισοδύναμη με την p → q;","",["¬p ∨ q","p ∨ ¬q","¬p ∧ q","q → p"],"p → q ≡ ¬p ∨ q."),
+T("Η αντιθετοανάστροφη ¬q → ¬p είναι ισοδύναμη με την p → q.",true,"Έχουν τον ίδιο πίνακα αλήθειας (modus tollens)."),
+T("Η αντίστροφη ¬p → ¬q είναι ισοδύναμη με την p → q.",false,"Η αντίστροφη (και η ανάστροφη q → p) ΔΕΝ είναι ισοδύναμες με την αρχική."),
+M("Ο νόμος De Morgan δίνει ¬(p ∧ q) ≡","",["¬p ∨ ¬q","¬p ∧ ¬q","p ∨ q","¬p → ¬q"],""),
+M("Ποια είναι η άρνηση της πρότασης ∀x : P(x);","",["∃x : ¬P(x)","∀x : ¬P(x)","∃x : P(x)","¬∃x : ¬P(x)"],"Η τελευταία επιλογή ισοδυναμεί με ∀x : P(x)."),
+M("Ποια είναι η άρνηση της «∀x : A(x) → P(x)» (τα ακριβά ΙΧ βγάζουν προβλήματα);","",["∃x : A(x) ∧ ¬P(x)","∀x : ¬A(x) → P(x)","∀x : A(x) → ¬P(x)","∃x : ¬A(x) ∧ P(x)"],"¬(p → q) ≡ p ∧ ¬q: υπάρχει ακριβό ΙΧ που δεν βγάζει προβλήματα."),
+M("Ποιος κανόνας συμπερασμού είναι ο modus tollens;","",["(¬q ∧ (p → q)) ⇒ ¬p","(p ∧ (p → q)) ⇒ q","(q ∧ (p → q)) ⇒ p","(¬p ∧ (p → q)) ⇒ ¬q"],"Οι δύο τελευταίες είναι πλάνες."),
+T("Από τις p → q και q μπορούμε να συμπεράνουμε ότι ισχύει η p.",false,"Πλάνη (επιβεβαίωση του επόμενου)."),
+T("Η σειρά των ποσοδεικτών έχει σημασία: η ∃y ∀x : P(x, y) δεν ισοδυναμεί γενικά με την ∀x ∃y : P(x, y).",true,"Π.χ. ∀x ∃y,z : x = y + z αληθής, ενώ ∃y,z ∀x : x = y + z ψευδής.")
+];
+
+L[2]=[
+M("Πόσα στοιχεία έχει το δυναμοσύνολο ενός συνόλου A με |A| = n;","",["2^n","n²","n!","2n"],"Κάθε υποσύνολο αντιστοιχεί σε μια συμβολοσειρά n bit."),
+M("Αν |A| = 3 και |B| = 4, πόσα στοιχεία έχει το A × B;","",["12","7","81","64"],"|A × B| = |A|·|B|."),
+T("Τα σύνολα {α, β} και {β, α} είναι ίσα.",true,"Τα στοιχεία ενός συνόλου δεν είναι ταξινομημένα."),
+T("Για κάθε σύνολο P ισχύει ∅ ∈ P.",false,"Ισχύει ∅ ⊆ P, όχι ∅ ∈ P (π.χ. το {α, β} δεν περιέχει το ∅)."),
+M("Η συμμετρική διαφορά A ⊕ B ισούται με:","",["(A ∪ B) − (A ∩ B)","(A ∩ B) − (A ∪ B)","A − B","A ∪ B"],"Αντιστοιχεί στην αποκλειστική διάζευξη (xor)."),
+M("Πώς λέγεται μια συνάρτηση που είναι 1-1 και επί;","",["Αμφιμονοσήμαντη (έχει αντίστροφη)","Περιττή","Αριθμήσιμη","Σταθερή"],""),
+M("Ποιες είναι οι τιμές ⌈−0.5⌉ και ⌊−0.5⌋;","",["0 και −1","−1 και 0","0 και 0","−1 και −1"],"Οροφή: ελάχιστος ακέραιος ≥ x· δάπεδο: μέγιστος ≤ x."),
+T("Το διάστημα (0, 1) των πραγματικών είναι μη αριθμήσιμο (διαγώνιο επιχείρημα του Cantor).",true),
+T("Το σύνολο Z των ακεραίων είναι αριθμήσιμο.",true,"Π.χ. x ↦ 2x για x ≥ 0 και x ↦ −2x − 1 για x < 0."),
+M("Με Ω = {1,2,3,4,5} και αναπαράσταση bit, ποιο είναι το {1,3,4} ∩ {2,3};","",["{3}","{1,2,3,4}","∅","{2,3,4}"],"10110 & 01100 = 00100.")
+];
+
+L[3]=[
+M("Ποια είναι τα δύο στάδια της μαθηματικής επαγωγής;","",["Βάση και επαγωγικό βήμα (P(k) ⇒ P(k+1))","Υπόθεση και συμπέρασμα","Αντιπαράδειγμα και απαγωγή σε άτοπο","Πίνακας αληθείας και ισοδυναμία"],""),
+M("Για a ≠ 1, το άθροισμα 1 + a + … + a^n ισούται με:","",["(a^(n+1) − 1)/(a − 1)","(a^n − 1)/(a − 1)","(a^(n+1) − 1)/a","a^(n+1) − 1"],""),
+T("Στην πλήρη (ισχυρή) επαγωγή υποθέτουμε ότι ισχύουν όλες οι P(n0), …, P(k) για να δείξουμε την P(k + 1).",true),
+M("Στην απόδειξη του |P(A)| = 2^|A| με επαγωγή, τα υποσύνολα του A_{k+1} = A_k ∪ {a} είναι:","",["Τα 2^k υποσύνολα χωρίς το a και τα 2^k με το a, άρα 2·2^k","Μόνο τα υποσύνολα που περιέχουν το a","Μόνο τα υποσύνολα του A_k","k + 1 στο πλήθος"],""),
+T("Για την ακολουθία a_n = a_(n−1) + 3, a_1 = 2, ισχύει a_n = 3n − 1.",true,"Βάση: 3·1 − 1 = 2. Βήμα: a_(k+1) = 3k − 1 + 3 = 3(k+1) − 1."),
+M("Όταν η επαγωγική υπόθεση δεν αρκεί (π.χ. A_n < 1/√(3n)), τι κάνουμε;","",["Αποδεικνύουμε ισχυρότερη πρόταση (π.χ. ≤ 1/√(3n+1))","Αλλάζουμε τη βάση","Αρκούμαστε στη βάση","Αποδεικνύουμε την αντίστροφη πρόταση"],"Ισχυρότερη πρόταση = ισχυρότερη επαγωγική υπόθεση."),
+M("Σε απλό πολύγωνο με n ≥ 3 ακμές, σε πόσα τρίγωνα υποδιαιρείται (τριγωνοποίηση);","",["n − 2","n","n − 1","n − 3"],""),
+T("Κάθε απλό πολύγωνο με τουλάχιστον 4 ακμές έχει μια εσωτερική διαγώνιο.",true),
+T("Για να αποδείξουμε ∀n ≥ n0 : P(n) αρκεί να ελέγξουμε την P(n0).",false,"Χρειάζεται και το επαγωγικό βήμα."),
+M("Για την πρόταση «κάθε n ≥ 2 είναι πρώτος ή γινόμενο πρώτων» χρησιμοποιούμε:","",["Ισχυρή (πλήρη) επαγωγή","Απλή επαγωγή με μόνο την P(k)","Αντιπαράδειγμα","Εξαντλητικό έλεγχο"],"Ο k+1 = ab με 1 < a, b < k+1, άρα χρειάζονται οι P(a), P(b).")
+];
+
+L[4]=[
+M("Ποιος είναι ο ορισμός του f = O(g);","",["Υπάρχουν c > 0 και n0 ώστε f(n) ≤ c·g(n) για κάθε n > n0","Υπάρχουν c > 0 και n0 ώστε f(n) ≥ c·g(n) για κάθε n > n0","f(n) = g(n) για κάθε n","lim f(n)/g(n) = ∞"],"Το O δίνει άνω φράγμα."),
+M("Ποια είναι η σχέση των O, Ω, Θ;","",["f = Θ(g) ανν f = O(g) και f = Ω(g)","Το Θ σημαίνει μόνο άνω φράγμα","Το Θ σημαίνει μόνο κάτω φράγμα","Αν f = O(g) τότε πάντα f = Θ(g)"],""),
+T("Ισχύει n² + 10^6·n = O(n²).",true,"Π.χ. c = 1 + 10^6, n0 = 1."),
+T("Ισχύει n = O(1/n + 7).",false,"Το n αυξάνει απεριόριστα, ενώ το 1/n + 7 είναι φραγμένο."),
+M("Ποια από τις παρακάτω σχέσεις ισχύει;","",["n^8 = O(2^n)","2^n = O(n^8)","n! = O(2^n)","n² = O(lg n)"],"Η εκθετική υπερτερεί των πολυωνυμικών· το παραγοντικό υπερτερεί των εκθετικών."),
+M("Πόσες συγκρίσεις κάνει στη χειρότερη περίπτωση η δυαδική αναζήτηση σε n στοιχεία;","",["⌊lg n + 1⌋","n","n²","⌊n/2⌋"],"Η σειριακή αναζήτηση κάνει n."),
+T("Για κάθε a, b ∈ N* ισχύει (ln n)^a = O(n^b).",true),
+T("Αν f = O(g), τότε πάντα και g = O(f).",false,"Π.χ. n = O(n²) αλλά n² ≠ O(n)."),
+M("Αν f1 = O(g1) και f2 = O(g2), τότε f1 + f2 =","",["O(max{g1, g2})","O(min{g1, g2})","O(g1 − g2)","Θ(g1·g2)"],""),
+M("Η σχέση f = Ω(g) ισοδυναμεί με:","",["g = O(f)","f = O(g)","f = Θ(g) πάντα","f < g για κάθε n"],"Ιδιότητα αναστροφής.")
+];
+
+L[5]=[
+M("Πόσες συναρτήσεις f : A → B υπάρχουν, αν |A| = n και |B| = k;","",["k^n","n^k","n·k","C(n, k)"],"Για κάθε στοιχείο του A επιλέγουμε μία από τις k εικόνες."),
+T("Υπάρχουν 2^9 = 512 διαφορετικές συμβολοσειρές bit μήκους 9.",true,"Κανόνας γινομένου."),
+M("Για δύο σύνολα, η αρχή εγκλεισμού-αποκλεισμού δίνει |A ∪ B| =","",["|A| + |B| − |A ∩ B|","|A| + |B|","|A|·|B|","|A| + |B| + |A ∩ B|"],""),
+M("181 φοιτητές παρακολούθησαν από κοντά, 53 από το uniflix και 43 και με τους δύο τρόπους. Πόσοι είναι συνολικά;","",["191","234","277","138"],"181 + 53 − 43 = 191."),
+T("Ο κανόνας του αθροίσματος εφαρμόζεται όταν γίνεται ακριβώς ένα από δύο πειράματα, ενώ ο κανόνας του γινομένου όταν γίνονται και τα δύο.",true),
+T("Αν τοποθετήσουμε 10 περιστέρια σε 9 φωλιές, κάποια φωλιά θα έχει περισσότερα από ένα περιστέρια.",true,"Αρχή του περιστερώνα."),
+M("Πόσα φύλλα πρέπει να τραβήξουμε από τράπουλα 52 φύλλων ώστε τουλάχιστον 3 να έχουν το ίδιο σύμβολο;","",["9","8","12","13"],"⌈N/4⌉ ≥ 3 ⇔ N ≥ 9."),
+M("Με πόσους τρόπους κάθονται 4 άτομα σε στρογγυλό τραπέζι, αν δύο διατάξεις που διαφέρουν κατά κυκλική μετακίνηση θεωρούνται ίδιες;","",["3! = 6","4! = 24","4","12"],"Κανόνας διαίρεσης: 4!/4 = 3!."),
+T("Μια συνάρτηση από σύνολο με n ≥ k + 1 στοιχεία σε σύνολο με k στοιχεία δεν είναι ποτέ 1-1.",true),
+M("Πόσες δυαδικές συμβολοσειρές μήκους 10 ξεκινούν με 000 ή τελειώνουν σε 1111;","",["184","192","128","200"],"2^7 + 2^6 − 2^3 = 128 + 64 − 8.")
+];
+
+L[6]=[
+M("Πόσες είναι οι μεταθέσεις-r n στοιχείων, P(n, r);","",["n!/(n − r)!","n!/r!","n!/(r!(n − r)!)","n^r"],""),
+M("Πόσοι είναι οι συνδυασμοί-r n στοιχείων, C(n, r);","",["n!/(r!(n − r)!)","n!/(n − r)!","n^r","r!/n!"],""),
+M("Πόσα διαφορετικά αποτελέσματα (μετάλλια σε 3 πρώτους) υπάρχουν με 100 συμμετέχοντες;","",["100·99·98 = 970.200","C(100, 3)","100³","3^100"],"Έχει σημασία η σειρά, άρα P(100, 3)."),
+T("Ισχύει C(n, r) = C(n, n − r).",true),
+T("Ισχύει η ταυτότητα του Pascal: C(n−1, r−1) + C(n−1, r) = C(n, r).",true),
+T("Ισχύει Σ_{k=0}^{n} C(n, k) = 2^n.",true,"Διωνυμικό θεώρημα με x = y = 1."),
+M("Ποιος είναι ο συντελεστής του x^10·y^15 στο (x + y)^25;","",["C(25, 10)","25!/10!","2·C(25, 15)","10·15"],""),
+M("Με πόσους τρόπους μπορούν να τοποθετηθούν r όμοιες μπάλες σε n αριθμημένα κουτιά (χωρίς περιορισμό ανά κουτί);","",["C(n + r − 1, r)","n^r","P(n, r)","C(n, r)"],"Συνδυασμοί με επανάληψη."),
+T("Οι τρόποι τοποθέτησης r αριθμημένων μπαλών σε n κουτιά, με οποιοδήποτε πλήθος ανά κουτί, είναι n^r.",true),
+M("Πόσοι τετραψήφιοι δεκαδικοί αριθμοί έχουν διαφορετικά ψηφία και δεν ξεκινούν από 0;","",["4536","5040","3024","9000"],"9·9·8·7 = 4536.")
+];
+
+L[7]=[
+M("Για τρία σύνολα, |A1 ∪ A2 ∪ A3| ισούται με:","",["Σ|Ai| − Σ|Ai ∩ Aj| + |A1 ∩ A2 ∩ A3|","Σ|Ai| − |A1 ∩ A2 ∩ A3|","Σ|Ai| + Σ|Ai ∩ Aj|","Σ|Ai| − Σ|Ai ∩ Aj|"],""),
+M("Πόσοι από τους 1, …, 999 δεν είναι πολλαπλάσια των 2, 3 ή 5;","",["266","733","333","199"],"999 − 733 = 266."),
+M("Πόσοι θετικοί ακέραιοι ≤ 50 δεν διαιρούνται με κανέναν από τους 2, 3, 5, 7;","",["12","15","38","8"],"Με εγκλεισμό-αποκλεισμό: 50 − 58 + 22 − 2 + 0 = 12."),
+M("Ο τύπος για το πλήθος D_n των διαταράξεων n στοιχείων είναι:","",["n!(1 − 1/1! + 1/2! − … + (−1)^n/n!)","n!(1 + 1/1! + 1/2! + … + 1/n!)","(n − 1)!","n! − 1"],""),
+T("Διατάραξη (derangement) είναι μετάθεση που δεν αφήνει κανένα στοιχείο στην αρχική του θέση.",true),
+T("Το πλήθος D_3 των διαταράξεων 3 στοιχείων είναι 2.",true,"Οι (2,3,1) και (3,1,2)."),
+M("Πόσες επί συναρτήσεις f : A → B υπάρχουν αν |A| = 6 και |B| = 3;","",["540","729","720","36"],"3^6 − 3·2^6 + 3·1^6 = 729 − 192 + 3."),
+T("Για να υπάρχουν επί συναρτήσεις από σύνολο m στοιχείων σε σύνολο n στοιχείων πρέπει m ≥ n.",true),
+T("Για τα προγράμματα μελέτης (7 ημέρες, 4 μαθήματα, όλα τουλάχιστον μία φορά), ο υπολογισμός P(7, 4)·4³ = 53.760 είναι σωστός.",false,"Υπερμετρά, γιατί το ίδιο πρόγραμμα προκύπτει από πολλά ζεύγη."),
+M("Πόσα προγράμματα μελέτης υπάρχουν (7 ημέρες, 4 μαθήματα, κάθε μάθημα τουλάχιστον μία φορά);","",["8.400","16.384","53.760","7.984"],"4^7 − |A1 ∪ … ∪ A4| = 16.384 − 7.984.")
+];
+
+// ---------- εφαρμογή ----------
+var $=function(id){return document.getElementById(id)};
+var sel=new Set(), qs=[], idx=0, right=0, log=[], locked=false;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function show(id){["setup","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0);}
+function updCnt(){$("cnt").textContent=sel.size?(sel.size*10)+" ερωτήσεις":"Διάλεξε τουλάχιστον μία";$("start").disabled=!sel.size;}
+(function build(){
+  var h=$("chips");
+  for(var i=1;i<=7;i++){(function(i){
+    var b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","false");
+    b.textContent=i+" · "+TITLES[i];
+    b.onclick=function(){if(sel.has(i)){sel.delete(i);b.setAttribute("aria-pressed","false");}else{sel.add(i);b.setAttribute("aria-pressed","true");}updCnt();};
+    h.appendChild(b);})(i);}
+  $("all").onclick=function(){for(var i=1;i<=7;i++)sel.add(i);[].forEach.call(h.children,function(c){c.setAttribute("aria-pressed","true")});updCnt();};
+  $("none").onclick=function(){sel.clear();[].forEach.call(h.children,function(c){c.setAttribute("aria-pressed","false")});updCnt();};
+  updCnt();
+})();
+function startWith(list){qs=$("shuf").checked?shuffle(list):list;idx=0;right=0;log=[];show("quiz");render();}
+$("start").onclick=function(){var l=[];Array.from(sel).sort(function(a,b){return a-b}).forEach(function(i){L[i].forEach(function(q){l.push(Object.assign({l:i},q))})});startWith(l);};
+function render(){
+  var q=qs[idx];locked=false;
+  $("prog").textContent="Ερώτηση "+(idx+1)+" / "+qs.length;$("sc").textContent="Σωστές: "+right;
+  $("barf").style.width=(idx/qs.length*100)+"%";
+  $("ltag").textContent="Διάλεξη "+q.l;$("ttag").textContent=q.t==="tf"?"Σωστό / Λάθος":"Πολλαπλής επιλογής";
+  $("qt").textContent=q.q;
+  var pc=$("qc");if(q.c){pc.textContent=q.c;pc.classList.remove("hide");}else pc.classList.add("hide");
+  var o=$("opts");o.innerHTML="";$("exp").classList.add("hide");$("next").classList.add("hide");
+  var opts=q.t==="tf"?[{t:"Σωστό",ok:q.v===true},{t:"Λάθος",ok:q.v===false}]:shuffle(q.o.map(function(t,i){return {t:t,ok:i===0}}));
+  opts.forEach(function(op){var b=document.createElement("button");b.className="ans";b.textContent=op.t;b.onclick=function(){answer(q,op,opts,o)};op.el=b;o.appendChild(b);});
+}
+function answer(q,op,opts,o){
+  if(locked)return;locked=true;
+  opts.forEach(function(x){x.el.disabled=true;if(x.ok)x.el.classList.add("ok");});
+  if(op.ok)right++;else op.el.classList.add("no");
+  log.push({l:q.l,ok:op.ok,q:q});
+  var e=$("exp");e.textContent=(op.ok?"✔ Σωστά. ":"✘ Λάθος. ")+(q.e||"");e.classList.remove("hide");
+  $("sc").textContent="Σωστές: "+right;
+  $("next").textContent=idx+1<qs.length?"Επόμενη":"Αποτελέσματα";$("next").classList.remove("hide");$("next").focus();
+}
+$("next").onclick=function(){idx++;if(idx<qs.length)render();else finish();};
+$("quit").onclick=function(){if(log.length)finish();else show("setup");};
+function finish(){
+  show("result");var n=log.length;
+  $("rs").textContent=right+" / "+n+" ("+(n?Math.round(right/n*100):0)+"%)";
+  $("rd").textContent=n<qs.length?"Διακόπηκε νωρίτερα.":"Ολοκληρώθηκε.";
+  var by={};log.forEach(function(x){by[x.l]=by[x.l]||[0,0];by[x.l][1]++;if(x.ok)by[x.l][0]++;});
+  var t=$("rt");t.innerHTML="<tr><th>Διάλεξη</th><th>Σωστές</th></tr>";
+  Object.keys(by).sort(function(a,b){return a-b}).forEach(function(k){var r=t.insertRow();r.insertCell().textContent=k+" · "+TITLES[k];r.insertCell().textContent=by[k][0]+" / "+by[k][1];});
+  $("redo").disabled=!log.some(function(x){return !x.ok});
+}
+$("redo").onclick=function(){var l=log.filter(function(x){return !x.ok}).map(function(x){return x.q});startWith(l);};
+$("home").onclick=function(){show("setup");};
+</script>
+</body>
+</html>
