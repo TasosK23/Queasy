@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Τεστ επανάληψης</title>
+<title>Queasy · Τεστ επανάληψης</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGYzZGYwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiM4YjVjZjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlYzQ4OTkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjMyIiB5PSI0NiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPlE8L3RleHQ+PC9zdmc+">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGYzZGYwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiM4YjVjZjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlYzQ4OTkiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjMyIiB5PSI0NiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPlE8L3RleHQ+PC9zdmc+">
+<meta name="theme-color" content="#5b4bf5">
+
 <style>
 :root{--bg:#f5f7f8;--bg2:#eef2f3;--card:#ffffff;--fg:#14232b;--mut:#5b6b73;--bd:#dde4e7;--ac:#0f766e;--acfg:#ffffff;--ok:#15803d;--okbg:#e6f6ec;--no:#b91c1c;--nobg:#fdecec;--code:#eef4f4;--sh:0 1px 2px rgba(15,35,43,.06),0 6px 18px rgba(15,35,43,.06)}
 @media(prefers-color-scheme:dark){:root{--bg:#0c1519;--bg2:#0c1519;--card:#142228;--fg:#e8f1f2;--mut:#93a8ae;--bd:#25393f;--ac:#2dd4bf;--acfg:#06201d;--ok:#4ade80;--okbg:#10301e;--no:#f87171;--nobg:#3a1717;--code:#1b2d33;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3)}}
@@ -434,7 +439,7 @@ document.addEventListener("keydown",function(e){
 });
 /* ---- ειδοποίηση νέας έκδοσης ---- */
 renderStats();
-var BUILD="20261224173355",shown=false;
+var BUILD="20261224173932",shown=false;
 function checkUpdate(){if(shown)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){shown=true;var d=document.createElement("div");d.id="upd";d.innerHTML='<div class="box"><h2> Νέα έκδοση!</h2><p>Το site ενημερώθηκε με νέο περιεχόμενο. Ανανέωσε για να το δεις.</p><div class="row" style="justify-content:center"><button class="pri" id="updgo">Ανανέωση τώρα</button><button class="sec" id="updlater">Αργότερα</button></div></div>';document.body.appendChild(d);$("updgo").onclick=function(){location.reload()};$("updlater").onclick=function(){d.remove();setTimeout(function(){shown=false},300000)};}}).catch(function(){});}
 /* deep link: #c  #l=1,2 */
 function fromHash(){var m=location.hash.match(/^#(c|d|l|ld|ip)(?:=([\d,]+))?$/);if(!m||!S[m[1]])return;stopTimer();chooseSubject(m[1]);if(m[2])m[2].split(",").forEach(function(n){var b=$("chips").querySelector('[data-i="'+Number(n)+'"]');if(b&&b.getAttribute("aria-pressed")!=="true")b.click();});}
